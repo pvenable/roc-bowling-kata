@@ -51,3 +51,8 @@ expect Game.new
 	|> Game.roll(10)
 	|> roll_many(1, 18)
 	|> Game.score == 30
+
+# Perfect game
+expect Game.new
+	|> roll_many(10, 12)
+	|> Game.score == 300
