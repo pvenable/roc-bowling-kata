@@ -15,8 +15,11 @@ score_frames = |frames_left, rolls, acc| {
 		acc
 	} else {
 		match rolls {
-			[first, second, next, ..] if first + second == 10 =>
-				score_frames(frames_left - 1, rolls.drop_first(2), acc + 10 + next)
+			[first, second, third, ..] if first == 10 =>
+				score_frames(frames_left - 1, rolls.drop_first(1), acc + 10 + second + third)
+
+			[first, second, third, ..] if first + second == 10 =>
+				score_frames(frames_left - 1, rolls.drop_first(2), acc + 10 + third)
 
 			[first, second, .. as rest] =>
 				score_frames(frames_left - 1, rest, acc + first + second)
@@ -42,3 +45,9 @@ expect Game.new
 	|> Game.roll(9) # spare, should bonus next roll
 	|> roll_many(1, 18)
 	|> Game.score == 29
+
+# Strike
+expect Game.new
+	|> Game.roll(10)
+	|> roll_many(1, 18)
+	|> Game.score == 30
