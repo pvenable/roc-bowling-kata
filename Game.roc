@@ -6,18 +6,23 @@ Game :: { rolls : List(U64) }.{
 	roll = |game, pins| Game.{ rolls: game.rolls.append(pins) }
 
 	score : Game -> U64
-	score = |{ rolls }| score_frames(10, rolls)
+	score = |{ rolls }| score_frames(10, rolls, 0)
 }
 
-score_frames : U64, List(U64) -> U64
-score_frames = |count, rolls| {
-	if count == 0 {
-		0
-	} else if rolls.take_first(2).sum() == 10 {
-		rest = rolls.drop_first(2)
-		10 + rest.get(0).ok_or(0) + score_frames(count - 1, rest)
+score_frames : U64, List(U64), U64 -> U64
+score_frames = |frames_left, rolls, acc| {
+	if frames_left == 0 {
+		acc
 	} else {
-		rolls.take_first(2).sum() + score_frames(count - 1, rolls.drop_first(2))
+		match rolls {
+			[first, second, next, ..] if first + second == 10 =>
+				score_frames(frames_left - 1, rolls.drop_first(2), acc + 10 + next)
+
+			[first, second, .. as rest] =>
+				score_frames(frames_left - 1, rest, acc + first + second)
+
+			_ => acc
+		}
 	}
 }
 
@@ -33,6 +38,7 @@ expect Game.new |> roll_many(1, 20) |> Game.score == 20
 
 # Spare
 expect Game.new
-	.roll(1).roll(9) # spare, should bonus next roll
+	|> Game.roll(1)
+	|> Game.roll(9) # spare, should bonus next roll
 	|> roll_many(1, 18)
 	|> Game.score == 29
