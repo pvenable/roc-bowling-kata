@@ -15,7 +15,7 @@ score_frames = |frames_left, rolls, acc| {
 		acc
 	} else {
 		match rolls {
-			[first, second, third, ..] if first == 10 =>
+			[10, second, third, ..] =>
 				score_frames(frames_left - 1, rolls.drop_first(1), acc + 10 + second + third)
 
 			[first, second, third, ..] if first + second == 10 =>
