@@ -1,12 +1,12 @@
-Game :: {}.{
+Game :: { rolls : List(U64) }.{
 	new : Game
-	new = Game.{}
+	new = Game.{ rolls: [] }
 
 	roll : Game, U64 -> Game
-	roll = |game, _pins| game
+	roll = |game, pins| Game.{ rolls: game.rolls.append(pins) }
 
 	score : Game -> U64
-	score = |_game| 0
+	score = |{ rolls }| List.sum(rolls)
 }
 
 roll_many : Game, U64, U64 -> Game
@@ -15,3 +15,6 @@ roll_many = |game, pins, times|
 
 # Gutter game
 expect Game.new |> roll_many(0, 20) |> Game.score == 0
+
+# Open frames
+expect Game.new |> roll_many(1, 20) |> Game.score == 20
